@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shaadi Music Hub • Indian Wedding Playlist</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #16090d;
+      color: #fdf8f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-royal {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Custom scrollbar hiding for category tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Royal background subtle pattern */
+    .royal-header-bg {
+      background: radial-gradient(circle at top right, rgba(217, 119, 6, 0.25), transparent 55%),
+                  radial-gradient(circle at bottom left, rgba(159, 18, 57, 0.45), transparent 60%),
+                  linear-gradient(135deg, #2a0a14 0%, #4c0519 50%, #260811 100%);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(90deg, #fde68a 0%, #f59e0b 50%, #fef08a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-glow:hover {
+      box-shadow: 0 10px 28px -6px rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-stone-950">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+    <div class="bg-amber-400 text-stone-950 font-semibold text-sm px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 border border-amber-200">
+      <i class="fa-solid fa-circle-check text-rose-900"></i>
+      <span id="toast-message">Copied!</span>
+    </div>
+  </div>
+
+  <!-- Top Royal Header -->
+  <header class="royal-header-bg border-b border-amber-500/25 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 pt-4 pb-3">
+      <!-- Top Bar: Title + Share Button -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-rose-950 shadow-lg shadow-amber-500/20 shrink-0">
+            <i class="fa-solid fa-music text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-serif-royal text-xl sm:text-2xl font-bold gold-gradient-text tracking-tight">
+                Shaadi Music Hub
+              </h1>
+              <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                55+ Curated Tracks
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-rose-200/80">
+              Click any song to play directly on <span class="text-amber-300 font-medium">YouTube</span> or <span class="text-amber-300 font-medium">YT Music</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Share Playlist Button -->
+        <button id="share-playlist-btn" onclick="sharePlaylist()" class="flex items-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 text-rose-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg shadow-amber-500/20 transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-share-nodes"></i>
+          <span>Share Playlist</span>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="mt-3.5 relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-amber-300/70">
+          <i class="fa-solid fa-magnifying-glass text-sm"></i>
+        </div>
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleSearch(this.value)"
+          placeholder="Search song, singer, movie, or vibe (e.g., Kesariya, Dhol, Ghoomar, Baraat)..."
+          class="w-full bg-rose-950/75 text-amber-50 placeholder-rose-300/55 text-sm rounded-2xl pl-10 pr-10 py-3 border border-amber-500/30 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-rose-300 hover:text-amber-300 cursor-pointer">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="category-tabs" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
+    <!-- Status & Quick Info Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2">
+        <span id="active-category-badge" class="text-sm font-semibold text-amber-300">All Wedding Tracks</span>
+        <span class="text-rose-400/50">•</span>
+        <span id="song-count" class="text-xs sm:text-sm text-rose-200/75">Showing 0 songs</span>
+      </div>
+      <button onclick="copyAllTrackNames()" class="text-xs font-medium text-amber-300 hover:text-amber-200 bg-rose-900/50 hover:bg-rose-900/80 border border-amber-500/25 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-regular fa-copy"></i>
+        <span>Copy Visible List</span>
+      </button>
+    </div>
+
+    <!-- Songs Grid -->
+    <div id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Song Cards injected here -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-rose-950/30 rounded-3xl border border-amber-500/20 mt-4">
+      <div class="w-14 h-14 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-record-vinyl"></i>
+      </div>
+      <h3 class="font-serif-royal text-xl font-semibold text-amber-200">Koi gaana nahi mila!</h3>
+      <p class="text-sm text-rose-200/75 mt-1 max-w-md mx-auto">
+        Apna search keyword change karein ya category filter ko "All" par reset karein.
+      </p>
+      <button onclick="resetFilters()" class="mt-4 bg-amber-400 hover:bg-amber-300 text-rose-950 font-semibold text-sm px-5 py-2.5 rounded-full transition cursor-pointer">
+        Show All Songs
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-amber-500/15 bg-rose-950/40 py-5 px-4 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-rose-200/70 text-center sm:text-left">
+      <p>
+        <span class="text-amber-300 font-semibold">Shaadi Music Hub</span> — Built for effortless wedding DJ &amp; family playlist sharing.
+      </p>
+      <p>
+        Tip: Tap <strong class="text-amber-200">YouTube</strong> for video or <strong class="text-amber-200">YT Music</strong> for audio-only playback.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Hidden textarea for safe clipboard fallback -->
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // Curated Master Database of 55+ Indian Wedding Songs
+    const SONGS_DATA = [
+      // 1. Haldi & Mehndi
+      {
+        title: "Din Shagna Da",
+        artist: "Jasleen Royal • Phillauri",
+        category: "Haldi & Mehndi",
+        vibe: "Dreamy & Soulful",
+        query: "Din Shagna Da Jasleen Royal"
+      },
+      {
+        title: "Navrai Majhi",
+        artist: "Sunidhi Chauhan • English Vinglish",
+        category: "Haldi & Mehndi",
+        vibe: "Daytime Haldi Masti",
+        query: "Navrai Majhi English Vinglish"
+      },
+      {
+        title: "London Thumakda",
+        artist: "Labh Janjua, Sonu Kakkar • Queen",
+        category: "Haldi & Mehndi",
+        vibe: "Dholki & Group Dance",
+        query: "London Thumakda Queen"
+      },
+      {
+        title: "Mehndi Laga Ke Rakhna",
+        artist: "Lata Mangeshkar, Udit Narayan • DDLJ",
+        category: "Haldi & Mehndi",
+        vibe: "Evergreen Mehndi Anthem",
+        query: "Mehndi Laga Ke Rakhna DDLJ"
+      },
+      {
+        title: "Kabira (Encore)",
+        artist: "Harshdeep Kaur, Arijit Singh • YJHD",
+        category: "Haldi & Mehndi",
+        vibe: "Warm Family Sing-Along",
+        query: "Kabira Encore Yeh Jawaani Hai Deewani"
+      },
+      {
+        title: "Gal Mitthi Mitthi",
+        artist: "Tochi Raina • Aisha",
+        category: "Haldi & Mehndi",
+        vibe: "Meethi Dhol Beats",
+        query: "Gal Mitthi Mitthi Aisha"
+      },
+      {
+        title: "Kudmayi",
+        artist: "Shahid Mallya • Rocky Aur Rani",
+        category: "Haldi & Mehndi",
+        vibe: "Royal & Festive",
+        query: "Kudmayi Rocky Aur Rani Kii Prem Kahaani"
+      },
+      {
+        title: "Sasural Genda Phool",
+        artist: "Rekha Bhardwaj • Delhi-6",
+        category: "Haldi & Mehndi",
+        vibe: "Traditional Rasam Vibe",
+        query: "Sasural Genda Phool Delhi 6"
+      },
+      {
+        title: "Genda Phool",
+        artist: "Badshah, Payal Dev",
+        category: "Haldi & Mehndi",
+        vibe: "Modern Folk Fusion",
+        query: "Genda Phool Badshah Payal Dev"
+      },
+      {
+        title: "Cutiepie",
+        artist: "Pardeep Singh Sran, Nakash Aziz • ADHM",
+        category: "Haldi & Mehndi",
+        vibe: "Playful Cousins Masti",
+        query: "Cutiepie Ae Dil Hai Mushkil"
+      },
+      {
+        title: "Banno Tera Swagger",
+        artist: "Brijesh Shandilya, Swati Sharma",
+        category: "Haldi & Mehndi",
+        vibe: "Bride Swag & Haldi Fun",
+        query: "Banno Tera Swagger Tanu Weds Manu Returns"
+      },
+
+      // 2. Sangeet & Couple Dance
+      {
+        title: "Kesariya",
+        artist: "Arijit Singh • Brahmastra",
+        category: "Sangeet & Couple Dance",
+        vibe: "Romantic Couple Duet",
+        query: "Kesariya Brahmastra Arijit Singh"
+      },
+      {
+        title: "Raataan Lambiyan",
+        artist: "Jubin Nautiyal, Asees Kaur • Shershaah",
+        category: "Sangeet & Couple Dance",
+        vibe: "Sweet Couple Performance",
+        query: "Raataan Lambiyan Shershaah"
+      },
+      {
+        title: "Gallan Goodiyaan",
+        artist: "Yashita Sharma, Manish Tipu • Dil Dhadakne Do",
+        category: "Sangeet & Couple Dance",
+        vibe: "Grand Family Finale",
+        query: "Gallan Goodiyaan Dil Dhadakne Do"
+      },
+      {
+        title: "Nachde Ne Saare",
+        artist: "Jasleen Royal, Harshdeep Kaur • Baar Baar Dekho",
+        category: "Sangeet & Couple Dance",
+        vibe: "All-Family Dance Floor",
+        query: "Nachde Ne Saare Baar Baar Dekho"
+      },
+      {
+        title: "Kala Chashma",
+        artist: "Amar Arshi, Badshah, Neha Kakkar",
+        category: "Sangeet & Couple Dance",
+        vibe: "High-Energy Hook Step",
+        query: "Kala Chashma Baar Baar Dekho"
+      },
+      {
+        title: "Sauda Khara Khara",
+        artist: "Diljit Dosanjh, Sukhbir, Dhvani Bhanushali",
+        category: "Sangeet & Couple Dance",
+        vibe: "Bhangra Dhamaka",
+        query: "Sauda Khara Khara Good Newwz"
+      },
+      {
+        title: "Zingaat",
+        artist: "Ajay-Atul • Dhadak",
+        category: "Sangeet & Couple Dance",
+        vibe: "Non-Stop Crowd Madness",
+        query: "Zingaat Dhadak Hindi"
+      },
+      {
+        title: "Badtameez Dil",
+        artist: "Benny Dayal, Shefali Alvares • YJHD",
+        category: "Sangeet & Couple Dance",
+        vibe: "Boys Squad Stage Act",
+        query: "Badtameez Dil Yeh Jawaani Hai Deewani"
+      },
+      {
+        title: "First Class",
+        artist: "Arijit Singh, Neeti Mohan • Kalank",
+        category: "Sangeet & Couple Dance",
+        vibe: "Groom Solo Swag",
+        query: "First Class Kalank"
+      },
+      {
+        title: "Tareefan (Veere Di Wedding)",
+        artist: "Badshah, QARAN • Veere Di Wedding",
+        category: "Sangeet & Couple Dance",
+        vibe: "Bridesmaids Glam Act",
+        query: "Tareefan Veere Di Wedding"
+      },
+      {
+        title: "What Jhumka?",
+        artist: "Arijit Singh, Jonita Gandhi • Rocky Aur Rani",
+        category: "Sangeet & Couple Dance",
+        vibe: "Peppy Couple Duo",
+        query: "What Jhumka Rocky Aur Rani"
+      },
+
+      // 3. Baraat & DJ Party
+      {
+        title: "Aaj Ki Party",
+        artist: "Mika Singh • Bajrangi Bhaijaan",
+        category: "Baraat & DJ Party",
+        vibe: "Street Baraat Anthem",
+        query: "Aaj Ki Party Mika Singh Bajrangi Bhaijaan"
+      },
+      {
+        title: "Dilliwaali Girlfriend",
+        artist: "Arijit Singh, Sunidhi Chauhan • YJHD",
+        category: "Baraat & DJ Party",
+        vibe: "High-Tempo Baraat Dance",
+        query: "Dilliwaali Girlfriend Yeh Jawaani Hai Deewani"
+      },
+      {
+        title: "Kar Gayi Chull",
+        artist: "Badshah, Fazilpuria, Neha Kakkar • Kapoor & Sons",
+        category: "Baraat & DJ Party",
+        vibe: "DJ Floor Banger",
+        query: "Kar Gayi Chull Kapoor and Sons"
+      },
+      {
+        title: "Mundian To Bach Ke",
+        artist: "Panjabi MC",
+        category: "Baraat & DJ Party",
+        vibe: "Iconic Dhol Beat",
+        query: "Mundian To Bach Ke Panjabi MC"
+      },
+      {
+        title: "Ishq Tera Tadpave (Oh Ho Ho Ho)",
+        artist: "Sukhbir",
+        category: "Baraat & DJ Party",
+        vibe: "Ultimate Baraat Climax",
+        query: "Ishq Tera Tadpave Oh Ho Ho Ho Sukhbir"
+      },
+      {
+        title: "Laung Da Lashkara",
+        artist: "Mahalakshmi Iyer, Hard Kaur, Jasbir Jassi",
+        category: "Baraat & DJ Party",
+        vibe: "Punjabi Wedding Classic",
+        query: "Laung Da Lashkara Patiala House"
+      },
+      {
+        title: "Proper Patola",
+        artist: "Diljit Dosanjh, Badshah, Aastha Gill",
+        category: "Baraat & DJ Party",
+        vibe: "Late Night DJ Hit",
+        query: "Proper Patola Namaste England"
+      },
+      {
+        title: "Brown Munde",
+        artist: "AP Dhillon, Gurinder Gill, Shinda Kahlon",
+        category: "Baraat & DJ Party",
+        vibe: "Groom Squad Entrance",
+        query: "Brown Munde AP Dhillon"
+      },
+      {
+        title: "Bijlee Bijlee",
+        artist: "Harrdy Sandhu",
+        category: "Baraat & DJ Party",
+        vibe: "Modern Punjabi Party",
+        query: "Bijlee Bijlee Harrdy Sandhu"
+      },
+      {
+        title: "Saadi Gali",
+        artist: "Lehmber Hussainpuri • Tanu Weds Manu",
+        category: "Baraat & DJ Party",
+        vibe: "Non-Stop Bhangra",
+        query: "Saadi Gali Tanu Weds Manu"
+      },
+
+      // 4. Bridal & Groom Entry
+      {
+        title: "Din Shagna Da (Bridal Entry Version)",
+        artist: "Jasleen Royal • Phillauri",
+        category: "Bridal & Groom Entry",
+        vibe: "Phoolon Ki Chaadar Walk",
+        query: "Din Shagna Da Bridal Entry Jasleen Royal"
+      },
+      {
+        title: "Afreen Afreen",
+        artist: "Rahat Fateh Ali Khan, Momina Mustehsan • Coke Studio",
+        category: "Bridal & Groom Entry",
+        vibe: "Royal & Graceful Entry",
+        query: "Afreen Afreen Coke Studio Rahat Fateh Ali Khan"
+      },
+      {
+        title: "Ranjha (Wedding Version)",
+        artist: "B Praak, Jasleen Royal • Shershaah",
+        category: "Bridal & Groom Entry",
+        vibe: "Emotional Varmala Entry",
+        query: "Ranjha Wedding Version Shershaah"
+      },
+      {
+        title: "Dekha Hazaro Dafaa",
+        artist: "Arijit Singh, Palak Muchhal • Rustom",
+        category: "Bridal & Groom Entry",
+        vibe: "Classic Romantic Walk",
+        query: "Dekha Hazaro Dafaa Rustom"
+      },
+      {
+        title: "Tum Hi Ho",
+        artist: "Arijit Singh • Aashiqui 2",
+        category: "Bridal & Groom Entry",
+        vibe: "Heartfelt Couple Moment",
+        query: "Tum Hi Ho Aashiqui 2"
+      },
+      {
+        title: "Tera Ban Jaunga",
+        artist: "Akhil Sachdeva, Tulsi Kumar • Kabir Singh",
+        category: "Bridal & Groom Entry",
+        vibe: "Varmala & Ring Ceremony",
+        query: "Tera Ban Jaunga Kabir Singh"
+      },
+      {
+        title: "Shayad",
+        artist: "Arijit Singh • Love Aaj Kal",
+        category: "Bridal & Groom Entry",
+        vibe: "Soft & Dreamy Couple Entry",
+        query: "Shayad Arijit Singh Love Aaj Kal"
+      },
+      {
+        title: "Chaap Tilak",
+        artist: "Abida Parveen, Rahat Fateh Ali Khan • Coke Studio",
+        category: "Bridal & Groom Entry",
+        vibe: "Sufi Royal Entrance",
+        query: "Chaap Tilak Abida Parveen Rahat Fateh Ali Khan Coke Studio"
+      },
+
+      // 5. Rajasthani & Folk Hits
+      {
+        title: "Padharo Mhare Des",
+        artist: "Traditional Rajasthani Folk / Coke Studio",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Royal Welcome & Hospitality",
+        query: "Padharo Mhare Des Rajasthani Folk Song"
+      },
+      {
+        title: "Ghoomar",
+        artist: "Shreya Ghoshal, Swaroop Khan • Padmaavat",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Traditional Ghoomar Circle",
+        query: "Ghoomar Padmaavat Shreya Ghoshal"
+      },
+      {
+        title: "Chaudhary",
+        artist: "Mame Khan • Coke Studio",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Soulful Desert Folk Fusion",
+        query: "Chaudhary Mame Khan Coke Studio"
+      },
+      {
+        title: "Kesariya Balam",
+        artist: "Traditional Marwari Folk",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Heritage Ambience & Entry",
+        query: "Kesariya Balam Padharo Mhare Des Rajasthani Song"
+      },
+      {
+        title: "Nimbooda Nimbooda",
+        artist: "Kavita Krishnamurthy, Karsan Sagathia • Hum Dil De Chuke Sanam",
+        category: "Rajasthani & Folk Hits",
+        vibe: "High-Energy Folk Dance",
+        query: "Nimbooda Nimbooda Hum Dil De Chuke Sanam"
+      },
+      {
+        title: "Kalbeliya Dance Beat",
+        artist: "Rajasthani Folk Instrumental & Dhol",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Folk Performance & Masti",
+        query: "Kalbeliya Rajasthani Folk Dance Music"
+      },
+      {
+        title: "Morni Baga Ma Bole",
+        artist: "Lata Mangeshkar, Ila Arun • Lamhe",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Classic Rajasthani Wedding Hit",
+        query: "Morni Baga Ma Bole Lamhe"
+      },
+      {
+        title: "Chirmi Mhari Chirmali",
+        artist: "Seema Mishra • Traditional Marwari",
+        category: "Rajasthani & Folk Hits",
+        vibe: "Ladies Sangeet & Marwari Geet",
+        query: "Chirmi Mhari Chirmali Seema Mishra"
+      },
+
+      // 6. Reception & Dinner
+      {
+        title: "Pehli Nazar Mein",
+        artist: "Atif Aslam • Race",
+        category: "Reception & Dinner",
+        vibe: "Candlelight Reception Vibe",
+        query: "Pehli Nazar Mein Atif Aslam"
+      },
+      {
+        title: "Tum Se Hi",
+        artist: "Mohit Chauhan • Jab We Met",
+        category: "Reception & Dinner",
+        vibe: "Warm & Melodic Dinner",
+        query: "Tum Se Hi Jab We Met Mohit Chauhan"
+      },
+      {
+        title: "Raabta",
+        artist: "Arijit Singh • Agent Vinod",
+        category: "Reception & Dinner",
+        vibe: "Elegant Lounge Romantic",
+        query: "Raabta Arijit Singh Agent Vinod"
+      },
+      {
+        title: "Subhanallah",
+        artist: "Sreerama Chandra, Shilpa Rao • YJHD",
+        category: "Reception & Dinner",
+        vibe: "Breezy Couple Cocktail",
+        query: "Subhanallah Yeh Jawaani Hai Deewani"
+      },
+      {
+        title: "Mast Magan",
+        artist: "Arijit Singh, Chinmayi • 2 States",
+        category: "Reception & Dinner",
+        vibe: "Soulful Reception Evening",
+        query: "Mast Magan 2 States Arijit Singh"
+      },
+      {
+        title: "Jashn-E-Bahaaraa",
+        artist: "Javed Ali • Jodhaa Akbar",
+        category: "Reception & Dinner",
+        vibe: "Royal Banquet Ambience",
+        query: "Jashn E Bahaaraa Jodhaa Akbar"
+      },
+      {
+        title: "Enna Sona",
+        artist: "Arijit Singh • OK Jaanu",
+        category: "Reception & Dinner",
+        vibe: "Romantic Slow Dance",
+        query: "Enna Sona OK Jaanu Arijit Singh"
+      },
+
+      // 7. Vidaai & Emotional
+      {
+        title: "Babul Ki Duayen Leti Ja",
+        artist: "Mohammed Rafi • Neel Kamal",
+        category: "Vidaai & Emotional",
+        vibe: "Timeless Father-Daughter Blessing",
+        query: "Babul Ki Duayen Leti Ja Mohammed Rafi"
+      },
+      {
+        title: "Dilbaro",
+        artist: "Harshdeep Kaur, Vibha Saraf • Raazi",
+        category: "Vidaai & Emotional",
+        vibe: "Heart-Touching Vidaai Anthem",
+        query: "Dilbaro Raazi Harshdeep Kaur"
+      },
+      {
+        title: "Laadki",
+        artist: "Sachin-Jigar, Rekha Bhardwaj, Taniskhaa • Coke Studio",
+        category: "Vidaai & Emotional",
+        vibe: "Emotional Family Farewell",
+        query: "Laadki Coke Studio Sachin Jigar"
+      },
+      {
+        title: "Madhaniya",
+        artist: "Neha Bhasin • Punjabi Folk",
+        category: "Vidaai & Emotional",
+        vibe: "Soulful Traditional Vidaai",
+        query: "Madhaniya Neha Bhasin"
+      },
+      {
+        title: "Kabira (Vidaai Song)",
+        artist: "Tochi Raina, Rekha Bhardwaj • YJHD",
+        category: "Vidaai & Emotional",
+        vibe: "Bittersweet Modern Farewell",
+        query: "Kabira Vidaai Song Yeh Jawaani Hai Deewani"
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: "All", label: "All", icon: "fa-sparkles" },
+      { id: "Haldi & Mehndi", label: "Haldi & Mehndi", icon: "fa-sun" },
+      { id: "Sangeet & Couple Dance", label: "Sangeet & Couple Dance", icon: "fa-masks-theater" },
+      { id: "Baraat & DJ Party", label: "Baraat & DJ Party", icon: "fa-drum" },
+      { id: "Bridal & Groom Entry", label: "Bridal & Groom Entry", icon: "fa-crown" },
+      { id: "Rajasthani & Folk Hits", label: "Rajasthani & Folk Hits", icon: "fa-dharmachakra" },
+      { id: "Reception & Dinner", label: "Reception & Dinner", icon: "fa-champagne-glasses" },
+      { id: "Vidaai & Emotional", label: "Vidaai & Emotional", icon: "fa-heart" }
+    ];
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    let toastTimeout = null;
+
+    // Show non-blocking toast message
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-4");
+      }, 2600);
+    }
+
+    // Safe clipboard copy function (works in iFrames & mobile browsers)
+    function copyTextToClipboard(text, successMessage) {
+      const helper = document.getElementById("clipboard-helper");
+      helper.value = text;
+      helper.classList.remove("sr-only");
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast(successMessage);
+      } catch (err) {
+        showToast("Unable to copy automatically");
+      }
+      helper.classList.add("sr-only");
+      window.getSelection().removeAllRanges();
+    }
+
+    // Build YouTube & YT Music search URLs cleanly
+    function getYouTubeUrl(query) {
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    }
+
+    function getYTMusicUrl(query) {
+      return `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
+    }
+
+    // Render Category Pills
+    function renderCategoryTabs() {
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        const count = cat.id === "All"
+          ? SONGS_DATA.length
+          : SONGS_DATA.filter(s => s.category === cat.id).length;
+
+        const baseClasses = "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer shrink-0 border";
+        const activeClasses = "bg-gradient-to-r from-amber-400 to-amber-500 text-rose-950 border-amber-300 shadow-md shadow-amber-500/20";
+        const inactiveClasses = "bg-rose-950/60 text-rose-100/85 border-amber-500/20 hover:border-amber-400/50 hover:text-amber-200";
+
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="${baseClasses} ${isActive ? activeClasses : inactiveClasses}"
+          >
+            <i class="fa-solid ${cat.icon} text-[11px] ${isActive ? 'text-rose-950' : 'text-amber-400'}"></i>
+            <span>${cat.label}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-rose-950/15 text-rose-950' : 'bg-rose-900/80 text-amber-300'}">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // Filter songs based on category + search query
+    function getFilteredSongs() {
+      const q = searchQuery.trim().toLowerCase();
+      return SONGS_DATA.filter(song => {
+        const matchesCat = activeCategory === "All" || song.category === activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          song.title.toLowerCase().includes(q) ||
+          song.artist.toLowerCase().includes(q) ||
+          song.vibe.toLowerCase().includes(q) ||
+          song.category.toLowerCase().includes(q)
+        );
+      });
+    }
+
+    // Render Song Cards
+    function renderSongs() {
+      const grid = document.getElementById("songs-grid");
+      const emptyState = document.getElementById("empty-state");
+      const songCountEl = document.getElementById("song-count");
+      const activeBadgeEl = document.getElementById("active-category-badge");
+
+      const filtered = getFilteredSongs();
+
+      activeBadgeEl.textContent = activeCategory === "All" ? "All Wedding Tracks" : activeCategory;
+      songCountEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "song" : "songs"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((song, idx) => {
+        const ytUrl = getYouTubeUrl(song.query);
+        const ytMusicUrl = getYTMusicUrl(song.query);
+        const safeCopyText = `${song.title} - ${song.artist} (${song.category})`;
+
+        return `
+          <article class="bg-gradient-to-b from-rose-950/75 to-[#1f0a10] border border-amber-500/20 rounded-2xl p-4 flex flex-col justify-between transition duration-200 card-glow">
+            <div>
+              <!-- Top Row: Category & Vibe Tag + Copy Button -->
+              <div class="flex items-start justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/25">
+                    ${song.category}
+                  </span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-900/70 text-rose-200/90">
+                    ${song.vibe}
+                  </span>
+                </div>
+                <button
+                  onclick="copySingleSong('${safeCopyText.replace(/'/g, "\\'")}')"
+                  title="Copy Song Name"
+                  class="w-8 h-8 rounded-xl bg-rose-900/60 hover:bg-amber-400 text-amber-300 hover:text-rose-950 flex items-center justify-center transition shrink-0 cursor-pointer"
+                >
+                  <i class="fa-regular fa-copy text-xs"></i>
+                </button>
+              </div>
+
+              <!-- Song Title & Artist -->
+              <h2 class="font-serif-royal text-lg font-bold text-amber-50 leading-snug">
+                ${song.title}
+              </h2>
+              <p class="text-xs sm:text-sm text-rose-200/75 mt-1">
+                ${song.artist}
+              </p>
+            </div>
+
+            <!-- Action Buttons: YouTube & YT Music -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-amber-500/15">
+              <a
+                href="${ytUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 bg-[#FF0000] hover:bg-[#e00000] active:scale-95 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow-md shadow-red-950/50 transition"
+              >
+                <i class="fa-brands fa-youtube text-base"></i>
+                <span>YouTube</span>
+              </a>
+              <a
+                href="${ytMusicUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-95 text-rose-950 font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow-md shadow-amber-950/40 transition"
+              >
+                <i class="fa-solid fa-circle-play text-sm"></i>
+                <span>YT Music</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Event Handlers
+    function selectCategory(categoryId) {
+      activeCategory = categoryId;
+      renderCategoryTabs();
+      renderSongs();
+    }
+
+    function handleSearch(value) {
+      searchQuery = value;
+      const clearBtn = document.getElementById("clear-search-btn");
+      if (value.trim().length > 0) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+      renderSongs();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("search-input");
+      input.value = "";
+      handleSearch("");
+      input.focus();
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      clearSearch();
+      renderCategoryTabs();
+      renderSongs();
+    }
+
+    function copySingleSong(songInfo) {
+      copyTextToClipboard(songInfo, `Copied: ${songInfo}`);
+    }
+
+    function copyAllTrackNames() {
+      const filtered = getFilteredSongs();
+      if (!filtered.length) return;
+      const header = `🎶 Shaadi Music Hub (${activeCategory}) 🎶\n\n`;
+      const lines = filtered.map((s, i) => `${i + 1}. ${s.title} — ${s.artist}`).join("\n");
+      copyTextToClipboard(header + lines, `Copied ${filtered.length} songs for WhatsApp!`);
+    }
+
+    async function sharePlaylist() {
+      const shareTitle = "Shaadi Music Hub • Indian Wedding Playlist";
+      const shareText = "Check out our curated Shaadi Music Hub! Tap any song to play directly on YouTube or YT Music:";
+      const shareUrl = window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          // User cancelled or share failed; fallback to clipboard copy
+        }
+      }
+      copyTextToClipboard(`${shareTitle}\n${shareText}\n${shareUrl}`, "Playlist link copied! Paste on WhatsApp to share.");
+    }
+
+    // Initialize App
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCategoryTabs();
+      renderSongs();
+    });
+  </script>
+</body>
+</html>
